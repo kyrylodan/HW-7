@@ -4,8 +4,9 @@ import mongoose from "mongoose";
 import {authRouter} from "./src/routes/auth.router";
 import express, { Request, Response, NextFunction } from "express";
 import {ApiError} from "./src/errors/api.error";
-import {userRouter} from "./src/routes/router";
-import { configs } from "./config/configs";
+import {userRouter} from "./src/routes/user.router";
+import {configs} from "eslint-plugin-import";
+
 
 
 const app = express();

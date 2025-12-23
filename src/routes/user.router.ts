@@ -7,23 +7,22 @@ import {UserValidator} from "../validator/user.validator";
 
 
 
-const router = Router();
+export const userRouter = Router();
 
-router.get("/", userController.getList);
+userRouter.get("/", userController.getList);
 
-router.get("/me", authMiddleware.checkAccessToken, userController.getMe);
-router.put(
+userRouter.get("/me", authMiddleware.checkAccessToken, userController.getMe);
+userRouter.put(
     "/me",
     authMiddleware.checkAccessToken,
     commonMiddleware.isBodyValid(UserValidator.update),
     userController.updateMe,
 );
-router.delete("/me", authMiddleware.checkAccessToken, userController.deleteMe);
+userRouter.delete("/me", authMiddleware.checkAccessToken, userController.deleteMe);
 
-router.get(
+userRouter.get(
     "/:userId",
     commonMiddleware.isIdValid("userId"),
     userController.getById,
 );
 
-export const userRouter = router;

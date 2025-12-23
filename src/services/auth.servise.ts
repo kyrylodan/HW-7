@@ -7,18 +7,21 @@ import {EmailTypeEnum} from "../enums/email-type.enum";
 import {emailService} from "./email.servise";
 import {passwordService} from "./password.servise";
 import {tokenService} from "./token.servise";
+import {ISignUp} from "../interfaces/auth.interface";
 
 class AuthService {
     public async signUp(
-        dto: Partial<IUser>,
+        dto: ISignUp,
     ): Promise<{ user: IUser; tokens: ITokenPair }> {
-        if (!dto.email || !dto.password) {
-            throw new ApiError("Email and password are required", 400);
-        }
 
         await this.isEmailExistOrThrow(dto.email);
+
         const password = await passwordService.hashPassword(dto.password);
-        const user = await userRepository.create({ ...dto, password });
+
+        const user = await userRepository.create({
+            ...dto,
+            password,
+        });
 
         const tokens = tokenService.generateTokens({
             userId: user._id || "",
@@ -26,15 +29,19 @@ class AuthService {
         });
 
         await tokenRepository.create({ ...tokens, _userId: user._id || "" });
-        await emailService.sendMail("kyrylodan13@gmail.com", EmailTypeEnum.WELLCOME, {name: user.name});
+
+        await emailService.sendMail(
+            user.email,
+            EmailTypeEnum.WELLCOME,
+            { name: user.name }
+        );
 
         return { user, tokens };
     }
 
+
     public async signIn(dto: ISignIn): Promise<{ user: IUser; tokens: ITokenPair }> {
-        if (!dto.email || !dto.password) {
-            throw new ApiError("Email and password are required", 400);
-        }
+
 
         const user = await userRepository.getByEmail(dto.email);
         if (!user) {
@@ -66,6 +73,26 @@ class AuthService {
             throw new ApiError("Email already exists", 409);
         }
     }
+    public async logout(accessToken: string): Promise<void> {
+        await tokenRepository.deleteByParams({ accessToken } as any);
+
+        await emailService.sendMail(
+            "kyrylodan13@gmail.com",
+            EmailTypeEnum.OLD_VISITOR,
+            { name: "User" }
+        );
+    }
+    public async logoutAll(userId: string): Promise<void> {
+        await tokenRepository.deleteByParams({ _userId: userId } as any);
+
+        await emailService.sendMail(
+            "kyrylodan13@gmail.com",
+            EmailTypeEnum.OLD_VISITOR,
+            { name: "User" }
+        );
+    }
+
+
 }
 
 export const authService = new AuthService();

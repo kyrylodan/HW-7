@@ -29,21 +29,9 @@ class AuthController {
     // Logout одного токена
     public async logout(req: Request, res: Response, next: NextFunction) {
         try {
-            const header = req.headers.authorization;
-            if (!header) return res.status(401).json({ message: "Token not provided" });
+            const accessToken = res.locals.accessToken;
 
-            const accessToken = header.split("Bearer ")[1];
-            const token = await tokenRepository.findByParams({ accessToken } as any);
-            if (!token) return res.status(401).json({ message: "Token invalid" });
-
-            await tokenRepository.deleteByParams({ accessToken } as any);
-
-
-            await emailService.sendMail(
-                "kyrylodan13@gmail.com",
-                EmailTypeEnum.OLD_VISITOR,
-                { name: "User" }
-            );
+            await authService.logout(accessToken);
 
             res.json({ message: "Logged out successfully" });
         } catch (e) {
@@ -51,18 +39,12 @@ class AuthController {
         }
     }
 
+
     // Logout всіх токенів
     public async logoutAll(req: Request, res: Response, next: NextFunction) {
         try {
             const userId = res.locals.jwtPayload.userId;
-            await tokenRepository.deleteByParams({ _userId: userId } as any);
-
-            // Відправка листа
-            await emailService.sendMail(
-                "kyrylodan13@gmail.com",
-                EmailTypeEnum.OLD_VISITOR,
-                { name: "User" }
-            );
+            await authService.logoutAll(userId);
 
             res.json({ message: "Logged out from all devices" });
         } catch (e) {

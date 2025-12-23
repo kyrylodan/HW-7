@@ -1,8 +1,9 @@
 import { Router } from "express";
 import {commonMiddleware} from "../middlewares/common.middleware";
-import {UserValidator} from "../validators/user.validator";
+
 import {authController} from "../controllers/auth.controller";
 import { authMiddleware } from "../middlewares/auth.middleware";
+import {UserValidator} from "../validator/user.validator";
 
 
 
