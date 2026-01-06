@@ -8,6 +8,7 @@ import {emailService} from "./email.servise";
 import {passwordService} from "./password.servise";
 import {tokenService} from "./token.servise";
 import {ISignUp} from "../interfaces/auth.interface";
+import * as crypto from "crypto";
 
 class AuthService {
     public async signUp(
@@ -91,6 +92,25 @@ class AuthService {
             { name: "User" }
         );
     }
+
+    public async sendVerificationEmail(email: string): Promise<void> {
+        const user = await userRepository.getByEmail(email);
+        if (!user) throw new ApiError("User not found", 404);
+        if (user.isVerified) throw new ApiError("User already verified", 400);
+
+        const verificationToken = crypto.randomBytes(32).toString("hex");
+
+        await userRepository.setVerificationToken(user._id!, verificationToken);
+
+        const verificationLink = `http://localhost:3000/auth/verify-email?token=${verificationToken}`;
+
+        await emailService.sendMail(
+            user.email,
+            EmailTypeEnum.WELLCOME,
+            { name: user.name, link: verificationLink }
+        );
+    }
+
 
 
 }

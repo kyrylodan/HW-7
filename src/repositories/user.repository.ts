@@ -1,5 +1,5 @@
 import { IUser } from "../interfaces/user.interface";
-;
+
 import {ApiError} from "../errors/api.error";
 import {User} from "../models/user.model";
 
@@ -32,6 +32,11 @@ class UserRepository {
     public async deleteById(userId: string): Promise<void> {
         await User.deleteOne({ _id: userId });
     }
+
+    public async setVerificationToken(userId: string, token: string): Promise<void> {
+        await User.findByIdAndUpdate(userId, { verificationToken: token });
+    }
+
 }
 
 export const userRepository = new UserRepository();
