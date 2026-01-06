@@ -51,6 +51,17 @@ class AuthController {
             next(e);
         }
     }
+
+    public async sendVerificationEmail(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { email } = req.body;
+            await authService.sendVerificationEmail(email);
+            res.json({ message: "Verification email sent" });
+        } catch (e) {
+            next(e);
+        }
+    }
+
 }
 
 export const authController = new AuthController();

@@ -12,11 +12,18 @@ const userSchema = new Schema<IUser>(
         role: { type: String, enum: Object.values(RoleEnum), default: RoleEnum.USER },
         isVerified: { type: Boolean, default: false },
         isDeleted: { type: Boolean, default: false },
+
+        verificationToken: { type: String, select: false },
+
+
     },
     {
         timestamps: true,
         versionKey: false,
+
     }
 );
 
 export const User = model<IUser>("User", userSchema);
+
+

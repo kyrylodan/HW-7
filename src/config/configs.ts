@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 export const configs = {
-    APP_PORT: process.env.APP_PORT || 3000,
+    APP_PORT: Number(process.env.APP_PORT) || 3000,
     APP_HOST: process.env.APP_HOST || "localhost",
     MONGO_URI: process.env.MONGO_URI || "",
 
@@ -15,4 +15,5 @@ export const configs = {
 
     SMTP_PASSWORD: process.env.SMTP_PASSWORD as string,
     SMTP_EMAIL:process.env.SMTP_EMAIL as string,
+
 };

@@ -21,6 +21,8 @@ router.post(
 );
 router.post("/logout", authMiddleware.checkAccessToken, authController.logout);
 router.post("/logout-all", authMiddleware.checkAccessToken, authController.logoutAll);
+router.post("/send-verification", authController.sendVerificationEmail);
+
 // router.post("/refresh",
 //     authMiddleware.checkAccessToken,
 //     authController.refresh,
