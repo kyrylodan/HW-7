@@ -21,13 +21,7 @@ class EmailService {
         });
     }
     private compileTemplate(templateName: string, context: any) {
-        const templatePath = path.join(
-            process.cwd(),
-            "src",
-            "templates",
-            "views",
-            `${templateName}.hbs`
-        );
+        const templatePath = path.join(process.cwd(), "src", "templates", "views", `${templateName}.hbs`);
         const source = fs.readFileSync(templatePath, "utf8");
 
         const template = handlebars.compile(source);

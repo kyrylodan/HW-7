@@ -42,7 +42,7 @@ const startServer = async () => {
         console.log("✅ Підключено до MongoDB");
 
         app.listen(configs.APP_PORT, '0.0.0.0', () => {
-            console.log(`🚀 Сервер запущено на http://localhost:${configs.APP_PORT}`);
+            console.log(`🚀🚀🚀 Сервер запущено на http://localhost:${configs.APP_PORT} 🚀🚀🚀`);
         });
     } catch (err) {
         console.error("❌ Failed to connect to MongoDB:", err);

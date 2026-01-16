@@ -1,4 +1,5 @@
 import { RoleEnum } from "../enums/role.enum";
+import {IPasswordHistory} from "./password-history.interface";
 
 export interface IUser {
     _id?: string;
@@ -13,6 +14,9 @@ export interface IUser {
     createdAt?: Date;
     updatedAt?: Date;
     verificationToken?: string;
+    passwordHistory?: IPasswordHistory[];
 }
 
 export type ISignIn = Pick<IUser, "email" | "password">
+
+export type IChangePassword = Pick<IUser, "password"> & { oldPassword: string };

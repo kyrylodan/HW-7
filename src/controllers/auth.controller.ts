@@ -1,9 +1,10 @@
-import { NextFunction, Request, Response } from "express";
-import {ISignIn, IUser} from "../interfaces/user.interface";
+            import { NextFunction, Request, Response } from "express";
+import {IChangePassword, ISignIn, IUser} from "../interfaces/user.interface";
 import {EmailTypeEnum} from "../enums/email-type.enum";
 import {authService} from "../services/auth.servise";
 import {emailService} from "../services/email.servise";
 import {tokenRepository} from "../repositories/token.repository";
+            import {ITokenPayload} from "../interfaces/token.interface";
 
 class AuthController {
     public async signUp(req: Request, res: Response, next: NextFunction) {
@@ -58,6 +59,16 @@ class AuthController {
             await authService.sendVerificationEmail(email);
             res.json({ message: "Verification email sent" });
         } catch (e) {
+            next(e);
+        }
+    }
+    public async changePassword(req: Request, res: Response, next: NextFunction) {
+        try {
+            const jwtPayload = res.locals.jwtPayload as ITokenPayload;
+            const dto = req.body as IChangePassword;
+            await authService.changePassword(jwtPayload, dto);
+            res.sendStatus(204);
+        }catch (e) {
             next(e);
         }
     }

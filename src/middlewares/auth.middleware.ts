@@ -3,6 +3,8 @@ import {TokenTypeEnum} from "../enums/token-type.enum";
 import {ApiError} from "../errors/api.error";
 import {tokenRepository} from "../repositories/token.repository";
 import { Request, Response, NextFunction } from "express";
+import {ActionTokenTypeEnum} from "../enums/action-token-type.enum";
+import {actionTokenRepository} from "../repositories/action-token.repository";
 
 
 class AuthMiddleware {
@@ -26,12 +28,17 @@ class AuthMiddleware {
             if (!pair) {
                 throw new ApiError("Token is not valid", 401);
             }
+            res.locals.accessToken = accessToken;
             res.locals.jwtPayload = payload;
+
             next();
         } catch (e) {
             next(e);
         }
     }
+
+
+
 }
 
 export const authMiddleware = new AuthMiddleware();

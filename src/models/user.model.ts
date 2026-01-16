@@ -1,6 +1,7 @@
 import { model, Schema } from "mongoose";
 import { RoleEnum } from "../enums/role.enum";
 import { IUser } from "../interfaces/user.interface";
+import {PasswordHistorySchema} from "./password-history.model";
 
 const userSchema = new Schema<IUser>(
     {
@@ -11,12 +12,15 @@ const userSchema = new Schema<IUser>(
         phone: { type: String },
         role: { type: String, enum: Object.values(RoleEnum), default: RoleEnum.USER },
         isVerified: { type: Boolean, default: false },
+        passwordHistory: { type: [PasswordHistorySchema], default: [] },
         isDeleted: { type: Boolean, default: false },
 
-        verificationToken: { type: String, select: false },
+                verificationToken: { type: String, select: false },
+
 
 
     },
+
     {
         timestamps: true,
         versionKey: false,

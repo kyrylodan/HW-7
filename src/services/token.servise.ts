@@ -13,9 +13,9 @@ class TokenServise {
         const accessToken = jwt.sign(payload, configs.JWT_ACCESS_SECRET, {
             expiresIn: configs.JWT_ACCESS_EXPIRATION as SignOptions["expiresIn"],
         });
-        const refreshToken = jwt.sign(payload, configs.JWT_REFRESH_SECRET, {
-            expiresIn: configs.JWT_REFRESH_EXPIRATION as SignOptions["expiresIn"],
-        });
+            const refreshToken = jwt.sign(payload, configs.JWT_REFRESH_SECRET, {
+                expiresIn: configs.JWT_REFRESH_EXPIRATION as SignOptions["expiresIn"],
+            });
 
         return { accessToken, refreshToken };
     }

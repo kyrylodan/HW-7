@@ -1,5 +1,5 @@
-import {ISignIn, IUser} from "../interfaces/user.interface";
-import {ITokenPair} from "../interfaces/token.interface";
+import {IChangePassword, ISignIn, IUser} from "../interfaces/user.interface";
+import {ITokenPair, ITokenPayload} from "../interfaces/token.interface";
 import {ApiError} from "../errors/api.error";
 import {userRepository} from "../repositories/user.repository";
 import {tokenRepository} from "../repositories/token.repository";
@@ -11,9 +11,7 @@ import {ISignUp} from "../interfaces/auth.interface";
 import * as crypto from "crypto";
 
 class AuthService {
-    public async signUp(
-        dto: ISignUp,
-    ): Promise<{ user: IUser; tokens: ITokenPair }> {
+    public async signUp(dto: ISignUp): Promise<{ user: IUser; tokens: ITokenPair }> {
 
         await this.isEmailExistOrThrow(dto.email);
 
@@ -63,7 +61,7 @@ class AuthService {
             role: user.role,
         });
 
-        await tokenRepository.create({ ...tokens, _userId: user._id || "" });
+        await tokenRepository.create({ ...tokens, _userId: user._id as string });
 
         return { user, tokens };
     }
@@ -107,8 +105,48 @@ class AuthService {
         await emailService.sendMail(
             user.email,
             EmailTypeEnum.WELLCOME,
-            { name: user.name, link: verificationLink }
+            { name: user.name, link: verificationLink } as any
         );
+    }
+    public async changePassword(jwtPayload: ITokenPayload, dto: IChangePassword): Promise<void> {
+        const user = await userRepository.getById(jwtPayload.userId);
+
+        // Перевірка старий пароль
+        const isPasswordCorrect = await passwordService.comparePasswords(dto.oldPassword, user.password);
+        if (!isPasswordCorrect) {
+            throw new ApiError("Invalid old password", 401);
+        }
+
+        // Перевірка новий пароль на історію останніх 180 днів
+        const now = new Date();
+        const days180Ago = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
+
+
+        if (user.passwordHistory) {
+            for (const old of user.passwordHistory) {
+                if (old.changedAt >= days180Ago) {
+                    const isOldPasswordUsed = await passwordService.comparePasswords(dto.password, old.password);
+                    if (isOldPasswordUsed) {
+                        throw new ApiError("You cannot reuse an old password from the last 180 days", 400);
+                    }
+                }
+            }
+        }
+
+        //  Хешуємо новий пароль
+        const hashedPassword = await passwordService.hashPassword(dto.password);
+
+        //  Оновлюємо пароль і додаємо його в історію
+        const updatedHistory = user.passwordHistory || [];
+        updatedHistory.push({ password: hashedPassword, changedAt: now });
+
+        await userRepository.updateById(jwtPayload.userId, {
+            password: hashedPassword,
+            passwordHistory: updatedHistory,
+        });
+
+        //  Видаляємо токени
+        await tokenRepository.deleteByParams({ _userId: jwtPayload.userId });
     }
 
 

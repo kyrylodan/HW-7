@@ -3,6 +3,6 @@ export interface ISignIn {
     password: string;
 }
 
-export interface ISignUp extends ISignIn {
-    name?: string;
-}
+    export interface ISignUp extends ISignIn {
+        name?: string;
+    }

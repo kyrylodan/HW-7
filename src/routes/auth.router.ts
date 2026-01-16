@@ -16,12 +16,18 @@ router.post(
 );
 router.post(
     "/sign-in",
-    // commonMiddleware.isBodyValid(UserValidator.signIn),
+    commonMiddleware.isBodyValid(UserValidator.signIn),
     authController.signIn,
 );
 router.post("/logout", authMiddleware.checkAccessToken, authController.logout);
 router.post("/logout-all", authMiddleware.checkAccessToken, authController.logoutAll);
 router.post("/send-verification", authController.sendVerificationEmail);
+
+
+router.post('/change-password',
+    authMiddleware.checkAccessToken,
+    commonMiddleware.isBodyValid(UserValidator.changePassword),
+    authController.changePassword)
 
 // router.post("/refresh",
 //     authMiddleware.checkAccessToken,
