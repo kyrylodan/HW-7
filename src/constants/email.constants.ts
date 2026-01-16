@@ -6,12 +6,12 @@ export const emailConstants = {
         template: "welcome"
 
     },
-    [EmailTypeEnum.FORGOT_PASSWORD]: {
-        subject: "Forgot password",
-        template: "forgot-password"
-    },
-    [EmailTypeEnum.OLD_VISITOR]: {
-        subject: "Old visitor",
-        template: "old-visit"
-    }
+        [EmailTypeEnum.FORGOT_PASSWORD]: {
+            subject: "Forgot password",
+            template: "forgot-password"
+        },
+        [EmailTypeEnum.OLD_VISITOR]: {
+            subject: "Old visitor",
+            template: "old-visit"
+        }
 };
